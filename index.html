@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sinter · 3B konut gezgini</title>
+<meta name="claude:search" content="Sinter konutları için etkileşimli 3B gezgin: bir su bahçesinin çevresinde yedi kireçtaşı kule. Sitenin çevresinde dönün, kule, kat ve daire seçin, kat planlarını açın ve döşenmiş iç mekânları gezin.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a2523">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%232a2523'/%3E%3Cpath d='M7 22V11h4.500v11zM13.750 22V6.500h4.500V22zM20.500 22v-9H25v9z' fill='%23f2f0ec'/%3E%3Cpath d='M5.500 26c2.200-1.700 4.200-1.700 6.400 0s4.200 1.700 6.400 0 4.200-1.700 6.400 0' fill='none' stroke='%238f7fe6' stroke-width='1.600' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css?v=7f4d707b4a">
+<!-- fetched with the page rather than once the 3D has been put together: the sky (the 4k one on a computer, the 2k
+     one on a phone, as src/viewer.js picks) and the trees' leaves and bark -->
+<link rel="preload" as="image" type="image/avif" href="sky/sky-4k.avif" crossorigin="anonymous" media="(min-width: 721px) and (pointer: fine)">
+<link rel="preload" as="image" type="image/avif" href="sky/sky-2k.avif" crossorigin="anonymous" media="(max-width: 720px), (pointer: coarse)">
+<link rel="preload" as="image" href="trees/lime.webp" crossorigin="anonymous">
+<link rel="preload" as="image" href="trees/ash.webp" crossorigin="anonymous">
+<link rel="preload" as="image" href="trees/pine.webp" crossorigin="anonymous">
+<link rel="preload" as="image" href="trees/bark-oak-color.webp" crossorigin="anonymous">
+<link rel="preload" as="image" href="trees/bark-oak-normal.webp" crossorigin="anonymous">
+<link rel="preload" as="image" href="trees/bark-pine-color.webp" crossorigin="anonymous">
+<link rel="preload" as="image" href="trees/bark-pine-normal.webp" crossorigin="anonymous">
+</head>
+<body>
+<div id="app" data-view="overview">
+  <div id="photo" tabindex="0" aria-label="Sinter konutlarının her yönden görüntüleri. Döndürmek için sürükleyin, yakınlaştırmak için kaydırın, katlarını görmek için bir kule seçin."></div>
+  <canvas id="scene" tabindex="0" aria-label="Sinter konutlarının 3B modeli. Döndürmek için sürükleyin, yakınlaştırmak için kaydırın, katlarını görmek için bir kule seçin."></canvas>
+  <div id="markers"></div>
+  <div id="chips"></div>
+
+  <header class="top">
+    <a class="brand slab" href="#overview" data-act="overview" aria-label="Sinter, genel görünüme dön">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 22V11h4.500v11zM13.750 22V6.500h4.500V22zM20.500 22v-9H25v9z"/><path class="brand-wave" d="M5.500 26.500c2.200-1.700 4.200-1.700 6.400 0s4.200 1.700 6.400 0 4.200-1.700 6.400 0"/></svg>
+      <span class="brand-text"><b>Sinter</b><i>Su bahçesindeki konutlar</i></span>
+    </a>
+    <div class="top-tools">
+      <button class="tool slab" id="btn-saved" data-act="saved" aria-label="Kaydedilen konutlar">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg>
+        <span class="tool-label">Kaydedilenler</span><span class="badge" id="saved-count" hidden>0</span>
+      </button>
+      <button class="tool slab is-icon" id="btn-help" data-act="help" aria-label="Kullanım kılavuzu" title="Kullanım kılavuzu">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.600 9.400a2.500 2.500 0 1 1 3.600 2.300c-.8.400-1.200 1-1.200 1.900M12 16.900v.1"/></svg>
+      </button>
+      <button class="tool slab is-icon" id="btn-full" data-act="full" aria-label="Tam ekran" title="Tam ekran">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="dockbar">
+  <button class="turn slab" data-act="turn-left" aria-label="Görünümü sola döndür" title="Sola döndür"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500C6.200 6 9 5 12 5c4.500 0 8 3 8 7s-3.500 7-8 7c-2 0-3.800-.6-5.200-1.600M4 4v4.700h4.700"/></svg></button>
+  <nav class="dock slab" aria-label="Bölümler">
+    <button class="dock-b" data-act="overview" data-dock="overview">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l5-2v13M9 20V4l6 2.500V20M15 20v-9l5 2v7M2.500 20h19"/></svg><span>Genel bakış</span>
+    </button>
+    <button class="dock-b" data-act="residences" data-dock="residences">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.500h12M8 12h12M8 17.500h12M4 6.500h.1M4 12h.1M4 17.500h.1"/></svg><span>Konutlar</span>
+    </button>
+    <button class="dock-b" data-act="gallery" data-dock="gallery">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="14" rx="1.500"/><path d="m4 16 4.500-4.500 4 4 2.500-2.500 5 5"/><circle cx="15.500" cy="9.500" r="1.300"/></svg><span>Galeri</span>
+    </button>
+  </nav>
+  <button class="turn slab" data-act="turn-right" aria-label="Görünümü sağa döndür" title="Sağa döndür"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8.500C17.800 6 15 5 12 5c-4.500 0-8 3-8 7s3.500 7 8 7c2 0 3.800-.6 5.200-1.600M20 4v4.700h-4.700"/></svg></button>
+  </div>
+
+  <div class="stack" role="group" aria-label="Görünüm kontrolleri">
+    <button class="compass slab" data-act="north" aria-label="Pusula. Görünümü kuzeye çevir" title="Kuzeye çevir">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><g id="needle"><path class="n" d="M20 5.500 24 20h-8z"/><path class="s" d="M20 34.500 16 20h8z"/></g><circle cx="20" cy="20" r="1.600"/></svg>
+      <span class="compass-n" aria-hidden="true">K</span>
+    </button>
+    <div class="stack-group slab">
+      <button class="stack-b zoom" data-act="zoom-in" aria-label="Yakınlaştır" title="Yakınlaştır"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="stack-b zoom" data-act="zoom-out" aria-label="Uzaklaştır" title="Uzaklaştır"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button class="stack-b" data-act="reset" aria-label="Görünümü sıfırla" title="Görünümü sıfırla"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 1 0 2.400-5.500M4.500 4.500v4.200h4.200"/></svg></button>
+      <button class="stack-b" id="btn-sky" data-act="sky" aria-label="Günün saati ve hava durumu" aria-expanded="false" aria-controls="sky" title="Günün saati ve hava durumu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.600"/><path d="M12 3.500v2M12 18.500v2M3.500 12h2M18.500 12h2M6 6l1.400 1.400M16.600 16.600 18 18M18 6l-1.400 1.400M7.400 16.600 6 18"/></svg></button>
+      <button class="stack-b" id="btn-motion" data-act="motion" aria-label="Hareketi duraklat" aria-pressed="false" title="Hareketi duraklat"></button>
+      <button class="stack-b" data-act="hide" aria-label="Kontrolleri gizle" title="Kontrolleri gizle"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.500 6.200A9.700 9.700 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3 3.500M6.500 7.600A15 15 0 0 0 3 12s4 6 9 6a8.600 8.600 0 0 0 3.200-.6M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg></button>
+    </div>
+  </div>
+  <aside id="sky" class="sky slab" aria-label="Günün saati ve hava durumu" hidden>
+    <div class="sky-row"><label for="tod">Günün saati</label><span class="sky-now"><span id="tod-p" class="sky-phase">Gündüz</span><output id="tod-v" for="tod">12:10</output></span></div>
+    <input id="tod" class="sky-range" type="range" min="0" max="1435" step="5" value="730">
+    <div class="sky-ends" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    <div class="sky-row"><span id="wx-l">Hava durumu</span></div>
+    <div class="chips" role="group" aria-labelledby="wx-l">
+      <button class="chip is-on" data-act="weather" data-w="sunny" aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.800"/><path d="M12 3v2.200M12 18.800V21M3 12h2.200M18.800 12H21M5.600 5.600l1.600 1.600M16.800 16.800l1.600 1.600M18.400 5.600l-1.600 1.600M7.200 16.800l-1.600 1.600"/></svg>Güneşli</button>
+      <button class="chip" data-act="weather" data-w="overcast" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.500h10.500a3.800 3.800 0 0 0 .4-7.600A5.500 5.500 0 0 0 7.300 9.600 4.500 4.500 0 0 0 7 18.500z"/></svg>Bulutlu</button>
+      <button class="chip" data-act="weather" data-w="rainy" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14.500h10.500a3.800 3.800 0 0 0 .4-7.600A5.500 5.500 0 0 0 7.300 5.600 4.500 4.500 0 0 0 7 14.500zM8.500 17.500l-1 2.500M12.500 17.500l-1 2.500M16.500 17.500l-1 2.500"/></svg>Yağmurlu</button>
+    </div>
+  </aside>
+  <button class="show slab" data-act="show" aria-label="Kontrolleri göster"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.600"/></svg><span>Kontrolleri göster</span></button>
+
+  <p id="hint" class="hint" role="status"></p>
+  <div id="tip" class="tip" hidden></div>
+
+  <aside id="panel" class="panel slab" aria-label="Seçim" hidden></aside>
+  <aside id="list" class="list slab" aria-label="Konutlar" hidden></aside>
+  <section id="tour" class="tour" aria-label="İç mekân turu" hidden></section>
+  <section id="gallery" class="gallery" aria-label="Galeri" hidden></section>
+  <div id="modal" class="modal" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="fallback" class="fallback" hidden>
+    <div class="slab fallback-card">
+      <h2>3B model başlatılamadı</h2>
+      <p>Bu gezgin binayı tarayıcıda canlı olarak çizer (WebGPU ya da WebGL), ancak bu tarayıcıda ikisi de kapalı veya kullanılamıyor. Konut listesi, kat planı çizimleri ve galeri yine de çalışır.</p>
+    </div>
+  </div>
+
+  <div id="loader" class="loader">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 22V11h4.500v11zM13.750 22V6.500h4.500V22zM20.500 22v-9H25v9z"/><path class="brand-wave" d="M5.500 26.500c2.200-1.700 4.200-1.700 6.400 0s4.200 1.700 6.400 0 4.200-1.700 6.400 0"/></svg>
+    <p class="loader-name">Sinter</p>
+    <p class="loader-note">Konutlar hazırlanıyor</p>
+    <div class="loader-bar"><i></i></div>
+  </div>
+</div>
+<script src="app.js?v=df6eded355"></script>
+</body>
+</html>
