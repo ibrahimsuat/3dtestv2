@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#2a2523">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%232a2523'/%3E%3Cpath d='M7 22V11h4.500v11zM13.750 22V6.500h4.500V22zM20.500 22v-9H25v9z' fill='%23f2f0ec'/%3E%3Cpath d='M5.500 26c2.200-1.700 4.200-1.700 6.400 0s4.200 1.700 6.400 0 4.200-1.700 6.400 0' fill='none' stroke='%238f7fe6' stroke-width='1.600' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="app.css?v=8a747e1d6c">
+<link rel="stylesheet" href="app.css?v=789e42b473">
 <!-- fetched with the page rather than once the 3D has been put together: the sky (the 4k one on a computer, the 2k
      one on a phone, as src/viewer.js picks) and the trees' leaves and bark -->
 <link rel="preload" as="image" type="image/avif" href="sky/sky-4k.avif" crossorigin="anonymous" media="(min-width: 721px) and (pointer: fine)">
@@ -107,13 +107,18 @@
     </div>
   </div>
 
-  <div id="loader" class="loader">
+  <!-- the loading screen: boot.js fills in the download, main.js (LOAD) the building of the 3D -->
+  <div id="loader" class="loader" role="progressbar" aria-label="Sinter yükleniyor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-pct="0">
     <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 22V11h4.500v11zM13.750 22V6.500h4.500V22zM20.500 22v-9H25v9z"/><path class="brand-wave" d="M5.500 26.500c2.200-1.700 4.200-1.700 6.400 0s4.200 1.700 6.400 0 4.200-1.700 6.400 0"/></svg>
     <p class="loader-name">Sinter</p>
-    <p class="loader-note">Konutlar hazırlanıyor</p>
-    <div class="loader-bar"><i></i></div>
+    <p class="loader-tag">Su bahçesindeki konutlar</p>
+    <p class="loader-pct" aria-hidden="true"><small>%</small><span id="ld-pct">0</span></p>
+    <div class="loader-bar"><i id="ld-bar"></i></div>
+    <p class="loader-note" id="ld-note">Dosyalar indiriliyor</p>
+    <p class="loader-sub" id="ld-sub"></p>
   </div>
 </div>
-<script src="app.js?v=b0ae3a0a75"></script>
+<!-- boot.js counts app.js in and then starts it; the build stamps both addresses and app.js's size -->
+<script src="boot.js?v=28a276690c" data-app="app.js?v=0830f1944d" data-size="1381071"></script>
 </body>
 </html>
