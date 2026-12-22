@@ -1,0 +1,46 @@
+(() => {
+  const v = window.sinter;
+  let st = document.getElementById('labcss'); if (!st) { st = document.createElement('style'); st.id = 'labcss'; document.head.appendChild(st); }
+  st.textContent = 'body.lab #app *{visibility:hidden!important} body.lab #app #scene{visibility:visible!important}';
+  document.body.classList.add('lab');
+  const C = window.CAMS = {
+    home: { view: 'overview' },
+    axis: { az: 0.02, el: 0.62, dist: 210, tx: 0, ty: 6, tz: -30, fov: 40, lift: 0 },
+    garden: { az: 0.12, el: 0.1, dist: 96, tx: 0, ty: 18, tz: -8, fov: 52, lift: 0 },
+    tower: { view: 'F', floor: 9 },
+    back: { az: 2.4, el: 0.3, dist: 262, tx: 0, ty: 14, tz: -24, fov: 46, lift: 0.055 },
+    gate: { az: 0.35, el: 0.07, dist: 46, tx: 4, ty: 7, tz: 62, fov: 50, lift: 0.05 },
+    balcony: { az: 0.9, el: 0.12, dist: 42, tx: 0, ty: 40, tz: 0, fov: 30, lift: 0 },
+    horizon: { az: -0.7, el: 0.16, dist: 300, tx: 0, ty: 20, tz: -24, fov: 46, lift: 0.1 },
+  };
+  const wait = () => { const r = v.renderer, d = r.backend.device; if (d) return d.queue.onSubmittedWorkDone(); r.backend.gl.finish(); };
+  const place = (name) => {
+    const c = typeof name === 'string' ? C[name] : name; v.lockQuality = true; v.setMotion(false); v.setInset(0, 0); v.inset = { x: 0, y: 0 };
+    if (c.view === 'overview') v.setView({ type: 'overview' }, true);
+    else if (c.view) v.setView({ type: 'tower', tower: v.markers.map((m) => m.t).find((x) => x.id === c.view), floor: c.floor }, true);
+    else { v.setView({ type: 'overview' }, true); Object.assign(v.goal, c); Object.assign(v.cur, c); }
+    v.vaz = 0; v._updateRig(0);
+  };
+  // the page's own loop is stopped; a still is drawn sample by sample
+  window.shot = async (name, n = 32, t, w) => {
+    v.paused = true; place(name); const t0 = performance.now();
+    if (t != null || w) { if (w) v.weather = w; if (t != null) v.minutes = t; v._env(); clearTimeout(v._envT); v._envBake(); }
+    if (v.gi && !v.gi.ready && !v.gi.failed) { v.gi.finish(v); v._giLook(); }
+    v.refine = 0; v._moving = false;
+    for (let i = 0; i < n; i++) { v._render(); if (i % 4 === 3) await wait(); }
+    await wait(); await new Promise((r) => setTimeout(r, 30)); v._render(); await wait();
+    return { name, refine: v.refine, ms: Math.round(performance.now() - t0), world: [v.post.w, v.post.h] };
+  };
+  // milliseconds a turning frame takes, processor and card together: k frames back to back at a fixed size
+  window.timeit = async (name, k = 60) => {
+    v.paused = true; place(name); const r = v.renderer, az = v.cur.az; v._moving = true;
+    for (let i = 0; i < 6; i++) { v.refine = 0; v._render(); } await wait();
+    const i0 = { ...r.info.render }; const t0 = performance.now(); let cpu = 0;
+    for (let i = 0; i < k; i++) { v.cur.az = v.goal.az = az + 0.002 * i; v._updateRig(0); v.refine = 0; const a = performance.now(); v._render(); cpu += performance.now() - a; if (i % 4 === 3) await wait(); }
+    await wait(); const T = performance.now() - t0, i1 = r.info.render;
+    v.cur.az = v.goal.az = az; v._moving = false;
+    return { ms: +(T / k).toFixed(2), cpu: +(cpu / k).toFixed(2), draws: Math.round((i1.drawCalls - i0.drawCalls) / k), Mtris: +((i1.triangles - i0.triangles) / k / 1e6).toFixed(2), world: v.post.w + 'x' + v.post.h };
+  };
+  window.times = async (names = ['home', 'garden', 'tower', 'gate'], k = 60) => { const o = {}; for (const n of names) o[n] = await timeit(n, k); return o; };
+  return 'ok';
+})()
