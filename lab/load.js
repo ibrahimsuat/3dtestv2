@@ -1,6 +1,7 @@
 // Opens a build kept at another commit inside the current page (for looking at a build before it goes live):
 // await labLoad('<commit>')
-window.labLoad = async (sha) => {
+window.labLoad = async (sha, { dpr = 0 } = {}) => {
+  if (dpr) Object.defineProperty(window, 'devicePixelRatio', { get: () => dpr, configurable: true });
   const B = 'https://raw.githubusercontent.com/ibrahimsuat/3dtestv2/' + sha + '/';
   const get = async (f) => { const r = await fetch(B + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.text(); };
   const [html, css, js, lab] = await Promise.all([get('index.html'), get('app.css'), get('app.js'), get('lab/harness.js').catch(() => '')]);

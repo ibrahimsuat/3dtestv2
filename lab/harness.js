@@ -6,11 +6,11 @@
   const C = window.CAMS = {
     home: { view: 'overview' },
     axis: { az: 0.02, el: 0.62, dist: 210, tx: 0, ty: 6, tz: -30, fov: 40, lift: 0 },
-    garden: { az: 0.12, el: 0.1, dist: 96, tx: 0, ty: 18, tz: -8, fov: 52, lift: 0 },
+    garden: { az: 0.06, el: 0.13, dist: 88, tx: 0, ty: 14, tz: -40, fov: 50, lift: 0.02 },
     tower: { view: 'F', floor: 9 },
     back: { az: 2.4, el: 0.3, dist: 262, tx: 0, ty: 14, tz: -24, fov: 46, lift: 0.055 },
-    gate: { az: 0.35, el: 0.07, dist: 46, tx: 4, ty: 7, tz: 62, fov: 50, lift: 0.05 },
-    balcony: { az: 0.9, el: 0.12, dist: 42, tx: 0, ty: 40, tz: 0, fov: 30, lift: 0 },
+    gate: { az: 0.3, el: 0.12, dist: 52, tx: 2, ty: 5, tz: 28, fov: 48, lift: 0.02 },
+    balcony: { az: 1.1, el: 0.05, dist: 46, tx: -34, ty: 34, tz: 10, fov: 28, lift: 0 },
     horizon: { az: -0.7, el: 0.16, dist: 300, tx: 0, ty: 20, tz: -24, fov: 46, lift: 0.1 },
   };
   const wait = () => { const r = v.renderer, d = r.backend.device; if (d) return d.queue.onSubmittedWorkDone(); r.backend.gl.finish(); };
