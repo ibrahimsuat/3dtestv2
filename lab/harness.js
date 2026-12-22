@@ -34,6 +34,7 @@
   // milliseconds a turning frame takes, processor and card together: k frames back to back at a fixed size
   window.timeit = async (name, k = 60) => {
     v.paused = true; place(name); const r = v.renderer, az = v.cur.az; v._moving = true;
+    r.info.autoReset = false;
     for (let i = 0; i < 6; i++) { v.refine = 0; v._render(); } await wait();
     const i0 = { ...r.info.render }; const t0 = performance.now(); let cpu = 0;
     for (let i = 0; i < k; i++) { v.cur.az = v.goal.az = az + 0.002 * i; v._updateRig(0); v.refine = 0; const a = performance.now(); v._render(); cpu += performance.now() - a; if (i % 4 === 3) await wait(); }
