@@ -42,5 +42,21 @@
     return { ms: +(T / k).toFixed(2), cpu: +(cpu / k).toFixed(2), draws: Math.round((i1.drawCalls - i0.drawCalls) / k), Mtris: +((i1.triangles - i0.triangles) / k / 1e6).toFixed(2), world: v.post.w + 'x' + v.post.h };
   };
   window.times = async (names = ['home', 'garden', 'tower', 'gate'], k = 60) => { const o = {}; for (const n of names) o[n] = await timeit(n, k); return o; };
+  // several cameras on one sheet (2 x 2), laid over the page; sheet() with no names takes it away
+  window.sheet = async (names = [], n = 24, t, w) => {
+    let c = document.getElementById('labsheet'); if (c) c.remove();
+    if (!names.length) return;
+    const W = innerWidth, H = innerHeight, k = names.length > 1 ? 2 : 1; c = document.createElement('canvas'); c.id = 'labsheet'; c.width = W; c.height = H;
+    c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:99999'; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    for (let i = 0; i < names.length; i++) { await shot(names[i], n, i ? undefined : t, i ? undefined : w); v._render(); g.drawImage(v.canvas, (i % k) * W / k, Math.floor(i / k) * H / k, W / k, H / k); }
+    document.body.appendChild(c); return names;
+  };
+  // the scene's light at a point of the last picture (0..1 across and down), before exposure and film curve
+  window.probe = async (x, y) => {
+    const a = v.post.acc[0], b = await v.renderer.readRenderTargetPixelsAsync(a, Math.floor(x * a.width), Math.floor(y * a.height), 4, 4);
+    const h = (q) => { const s = q >> 15 ? -1 : 1, e = (q >> 10) & 31, m = q & 1023; return e ? s * 2 ** (e - 15) * (1 + m / 1024) : s * 2 ** -14 * m / 1024; };
+    const o = [0, 0, 0]; for (let i = 0; i < 16; i++) for (let k = 0; k < 3; k++) o[k] += (b instanceof Uint16Array ? h(b[i * 4 + k]) : b[i * 4 + k]) / 16;
+    return o.map((q) => +q.toFixed(3));
+  };
   return 'ok';
 })()
