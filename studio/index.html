@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="robots" content="noindex">
+<meta name="site" content="../">
+<meta name="sales" content="../sales.csv">
+<meta name="assistant" content="">
+<meta name="theme-color" content="#f4f2ee">
+<title>Sinter Stüdyo: dairenizi konuşarak döşeyin</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="view" tabindex="0"></canvas>
+  <canvas id="still" aria-hidden="true"></canvas>
+  <div id="ring" aria-hidden="true"></div>
+  <header id="top">
+    <a id="back" class="pill"></a>
+    <div id="title"><p class="brand">SİNTER</p><h1></h1></div>
+    <nav id="tools"></nav>
+  </header>
+  <div id="photo" class="slab"></div>
+  <aside id="card" class="slab" hidden></aside>
+  <aside id="designs" class="slab" hidden></aside>
+  <div id="map" class="slab"></div>
+  <section id="env" class="slab"></section>
+  <section id="talk">
+    <div id="say" role="status" aria-live="polite" hidden></div>
+    <div id="chips"></div>
+    <form id="ask" class="slab" autocomplete="off"><span class="spark" aria-hidden="true"></span><input id="q" type="text" maxlength="400" enterkeyhint="send"><button type="submit"></button></form>
+  </section>
+  <div id="pad" hidden><i></i></div>
+  <div id="load"><p class="brand">SİNTER</p><p class="what"></p><div class="bar"><i></i></div></div>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
