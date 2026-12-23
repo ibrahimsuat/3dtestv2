@@ -1179,8 +1179,8 @@ bool sunComesIn(vec3 p) { for (int i = 0; i < uWins; i++) { vec4 a = at(tLight, 
 
 void main() {
   ivec2 px = ivec2(gl_FragCoord.xy); seed = uvec4(px, uint(uSample), 7u); rnd(); rnd();
-  // (a soft round spot for every pixel, so that edges come out as a lens draws them)
-  float jr = sqrt(rnd()) * .75, ja = rnd() * 6.2831853; vec2 s = (vec2(px) + .5 + jr * vec2(cos(ja), sin(ja))) / uSize * 2. - 1.; vec3 o = uPos, d = normalize(uF + uR * (s.x * uTan.x) + uU * (s.y * uTan.y)); float cone = uTan.y * 2. / uSize.y;
+  // (a soft round spot for every pixel, so that edges come out as a lens draws them. Within one sample the ray is moved aside alike for all pixels: by chance for each, the pixels along an edge would differ, and the network would take that for a pattern)
+  vec2 jk = fract(float(uSample) * vec2(.7548776662, .5698402910) + .5); float jr = sqrt(jk.x) * .75, ja = jk.y * 6.2831853; vec2 s = (vec2(px) + .5 + jr * vec2(cos(ja), sin(ja))) / uSize * 2. - 1.; vec3 o = uPos, d = normalize(uF + uR * (s.x * uTan.x) + uU * (s.y * uTan.y)); float cone = uTan.y * 2. / uSize.y;
   vec3 L = vec3(0.), T = vec3(1.), aA = vec3(0.), aN = vec3(0.), sunC = vec3(0.), sunD = vec3(0.), liC = vec3(0.), liD = vec3(0.), nextD = vec3(0.), nextT = vec3(1.), from = vec3(0.), prevN = vec3(0.); float liFar = 0., pdfB = 0., far = 200., path = 0., total = 0., liftSun = 1.; int state = 0, depth = 0, prevRoom = 0; int panes = 0; bool aux = false, blind = false, veil = false, seen = true, straight = true, outside = false; float limit = 1e9;
   for (int i = 0; i < 26; i++) {
     trace(o, d, far, state != 0);
